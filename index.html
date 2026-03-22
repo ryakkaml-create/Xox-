@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Tic Tac Toe AI</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #f2f2f2;
+      margin-top: 30px;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    #status {
+      font-size: 20px;
+      margin: 10px;
+    }
+
+    .menu {
+      margin: 15px;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 5px;
+      font-size: 16px;
+      background: blue;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: darkblue;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      gap: 10px;
+      justify-content: center;
+      margin: 20px auto;
+    }
+
+    .cell {
+      width: 100px;
+      height: 100px;
+      background: white;
+      border: 2px solid black;
+      font-size: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>🎮 Tic Tac Toe</h1>
+
+  <div class="menu">
+    <button onclick="selectMode('pvp')">👥 2 Player</button>
+    <button onclick="selectMode('ai')">🤖 Play vs Computer</button>
+  </div>
+
+  <div id="status">Select Game Mode</div>
+
+  <div class="board">
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+  </div>
+
+  <button onclick="restartGame()">Restart</button>
+
+  <script>
+    let currentPlayer = "X";
+    let gameActive = false;
+    let mode = ""; // pvp or ai
+
+    const cells = document.querySelectorAll(".cell");
+    const statusText = document.getElementById("status");
+
+    function selectMode(selectedMode) {
+      mode = selectedMode;
+      startGame();
+    }
+
+    function startGame() {
+      gameActive = true;
+      currentPlayer = "X";
+      cells.forEach(cell => cell.innerText = "");
+
+      statusText.innerText =
+        mode === "ai"
+          ? "You (X) vs Computer (O)"
+          : "Player 1 (X) Turn";
+    }
+
+    cells.forEach(cell => {
+      cell.addEventListener("click", () => {
+        if (!gameActive || cell.innerText !== "") return;
+
+        makeMove(cell, currentPlayer);
+
+        if (mode === "ai" && gameActive) {
+          setTimeout(computerMove, 500);
+        }
+      });
+    });
+
+    function makeMove(cell, player) {
+      cell.innerText = player;
+
+      if (checkWinner(player)) {
+        statusText.innerText =
+          player === "X"
+            ? (mode === "ai" ? "You Win! 🎉" : "Player 1 Wins!")
+            : (mode === "ai" ? "Computer Wins 🤖" : "Player 2 Wins!");
+
+        gameActive = false;
+        return;
+      }
+
+      if ([...cells].every(c => c.innerText !== "")) {
+        statusText.innerText = "It's a Draw!";
+        gameActive = false;
+        return;
+      }
+
+      currentPlayer = player === "X" ? "O" : "X";
+
+      if (mode === "pvp") {
+        statusText.innerText =
+          currentPlayer === "X"
+            ? "Player 1 (X) Turn"
+            : "Player 2 (O) Turn";
+      }
+    }
+
+    function computerMove() {
+      let emptyCells = [...cells].filter(c => c.innerText === "");
+      if (emptyCells.length === 0) return;
+
+      let randomCell = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+      makeMove(randomCell, "O");
+    }
+
+    function checkWinner(player) {
+      const values = [...cells].map(c => c.innerText);
+
+      const winPatterns = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+      ];
+
+      return winPatterns.some(([a,b,c]) =>
+        values[a] === player &&
+        values[b] === player &&
+        values[c] === player
+      );
+    }
+
+    function restartGame() {
+      startGame();
+    }
+  </script>
+
+</body>
+</html>
